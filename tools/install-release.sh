@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ADDONS="${ADDONS:-$HOME/Games/Battlenet_Games/World of Warcraft/_forever_/Interface/AddOns}"
-tag="${1:-$(git tag --sort=-v:refname | head -1)}"
+tag="${1:-$(git -c versionsort.suffix=-beta tag --sort=-v:refname | head -1)}"
 [ -n "$tag" ] || { echo "No tags yet." >&2; exit 1; }
 [ -d "$ADDONS" ] || { echo "AddOns folder not found: $ADDONS" >&2; exit 1; }
 tmp="$(mktemp -d)"

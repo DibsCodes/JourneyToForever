@@ -1,10 +1,12 @@
-# CurseForge packaging, for when the addon gets a CurseForge project. The addon's files sit at the root
+# CurseForge packaging (project 1880700; the GitHub push webhook builds it). The addon's files sit at the root
 # of the repository, so the package is a single JourneyToForever folder holding them.
 package-as: JourneyToForever
 
 ignore:
   - docs
   - tools
+  - art
+  - logo.png
 
 manual-changelog:
   filename: CHANGELOG.md

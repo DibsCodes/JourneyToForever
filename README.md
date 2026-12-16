@@ -1,5 +1,7 @@
 # Journey to Forever
 
+![Journey to Forever in game: the bar in the whole-journey view, with its tooltip showing all three views](docs/screenshot.png)
+
 An experience bar for World of Warcraft: Forever with three views. Click the bar to switch between them:
 
 1. **This level**: progress to your next level, like a normal XP bar.

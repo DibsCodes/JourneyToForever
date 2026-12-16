@@ -12,9 +12,13 @@ WoW Forever only (`## Interface: 16001`, build 1.60.1). Not Retail or Classic.
 - Game copy: `_forever_/Interface/AddOns/JourneyToForever` is a **real folder holding the newest release**,
   not a link to the repo. `tools/install-release.sh` puts it there from the highest tag (it writes the tag into
   a `RELEASE` file in that folder). Unreleased work never reaches the game.
-- Releases: tag `vX.Y.Z` on main, push, then `gh release create` with the zip from `tools/build-zip.sh`.
-  Then run `tools/install-release.sh`.
-- No CurseForge project yet. `.pkgmeta` is ready for one.
+- CurseForge: project ID 1880700 (`## X-Curse-Project-ID` in the TOC); the GitHub push webhook already exists.
+  A tag `vX.Y.Z-beta` builds a beta, `vX.Y.Z` a full release, and a push to main alone builds an alpha.
+- Releasing: commit on main, tag, push **the tag first**, wait 90 s, then push main (pushing both together
+  made CurseForge build alphas and drop betas for DibsUI). Then `gh release create` with the zip from
+  `tools/build-zip.sh` (`--prerelease` for a beta) and run `tools/install-release.sh`.
+- Images: `logo.png` and `art/` (the user's logo; `art/logo-medallion.png` is a square close-up) and
+  `docs/screenshot.png` (in the README) are left out of both packages.
 
 ## Files
 
@@ -48,5 +52,6 @@ Saved: `JourneyToForeverDB` (account: look, position, learned XP per level), `Jo
 - 0.1.0 sim (2026-12-16): 0 errors. Checked all three views at level 22 (45.2% / 18.3% / 5.6%, matching the
   table by hand), rested overlay, unlock overlay, lock/unlock/reset commands, texture and border menus
   (texture previews show), Solid border/texture, `/jtf` window, Options > AddOns page opens.
+- In game (user's screenshot, 2026-12-16): the bar, tooltip and journey view work at level 29.
 - Not checked in game yet: real XP events, level-up, dragging, color picker, LibSharedMedia media from other
   addons.

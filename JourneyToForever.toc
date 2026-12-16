@@ -1,12 +1,13 @@
 ## Interface: 16001
 ## Title: Journey to Forever
 ## Author: Dibs
-## Version: 0.1.0
+## Version: 0.1.1
 ## Notes: An experience bar with three views: this level, this group of ten levels, and the whole journey from 1 to 60. Click the bar to switch. /jtf
 ## SavedVariables: JourneyToForeverDB
 ## SavedVariablesPerCharacter: JourneyToForeverCharDB
 ## IconTexture: Interface\Icons\INV_Misc_Map_01
 ## Category: Interface
+## X-Curse-Project-ID: 1880700
 
 Libs\LibStub\LibStub.lua
 Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua

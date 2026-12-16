@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- First CurseForge release. No changes in game since 0.1.0
+
 ## 0.1.0
 
 - First version. An experience bar with three views, and a click on the bar switches between them:

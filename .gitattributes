@@ -4,3 +4,5 @@ tools export-ignore
 .gitignore export-ignore
 .gitattributes export-ignore
 .pkgmeta export-ignore
+art export-ignore
+logo.png export-ignore
