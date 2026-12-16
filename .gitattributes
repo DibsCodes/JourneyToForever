@@ -1,0 +1,6 @@
+# Left out of release zips (git archive): development files only.
+docs export-ignore
+tools export-ignore
+.gitignore export-ignore
+.gitattributes export-ignore
+.pkgmeta export-ignore

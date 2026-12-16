@@ -1,0 +1,11 @@
+# CurseForge packaging, for when the addon gets a CurseForge project. The addon's files sit at the root
+# of the repository, so the package is a single JourneyToForever folder holding them.
+package-as: JourneyToForever
+
+ignore:
+  - docs
+  - tools
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
