@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.0
+
+- Hovering the bar no longer opens the tooltip. A small "Right-click for more info" shows instead, and a right-click opens the tooltip (right-click again to close it)
+- The options moved to shift-right-click (`/jtf` still opens them)
+- The options now have two tabs: **Look and Feel** and **Information**
+- The bar can run vertically, filling from the bottom up, with its text beside it on the side with more room. Width and height are now Length and Thickness, so switching keeps your size
+- New text options on the Information tab: what the text shows (current / total (percent), current / total, percent, XP to go, percent and XP to go, or current XP), whether it starts with the levels, short numbers (19.9K), and text size. The default text now reads "Level 20 to 30  60,700 / 331,800 (17.7%)" in the ten-level and journey views too
+- The "Right-click for more info" hint can be turned off
+- In the whole-journey view, the XP bar lines mark levels 10, 20, 30, 40 and 50, where each falls by XP (most of the bar is the climb from 50 to 60)
+- The XP from quests ready to turn in shows in green past your XP, with the total in the tooltip. Look and Feel has a switch to hide it and a color for it
+- The tooltip shows your time played: this level so far, each finished level in your group of ten, earlier groups added up, and your total. Levels from before the addon show added up together, since the game only keeps your total and current level. `/jtf times` lists every level in chat, and the Information tab can hide it
+- The tooltip shows your XP per hour this session (since you logged in, kept over a /reload) and on this level (from the game's time played, so it covers the whole level), and about how long the next level will take at this session's pace. The Information tab can hide it
+- The addon list shows the Journey to Forever logo as the addon's icon
+
 ## 0.1.1
 
 - First CurseForge release. No changes in game since 0.1.0

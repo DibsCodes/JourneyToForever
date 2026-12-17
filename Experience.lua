@@ -53,8 +53,9 @@ local function Range(view, level, maxLevel)
 end
 
 -- Everything the bar and tooltip need for one view:
--- { view, level, maxLevel, isMax, from, to, value, max, rested, current, currentMax }
--- value and max are XP within the view's range; rested is the rested XP (0 if none).
+-- { view, level, maxLevel, isMax, from, to, value, max, rested, quest, questCount, current, currentMax }
+-- value and max are XP within the view's range; rested is the rested XP (0 if none); quest is the XP from
+-- quests ready to turn in (questCount of them).
 function ns:GetProgress(view, levelOverride)
 	local level = levelOverride or UnitLevel("player")
 	local maxLevel = MaxLevel()
@@ -70,6 +71,7 @@ function ns:GetProgress(view, levelOverride)
 
 	local info = {
 		view = view, level = level, maxLevel = maxLevel, rested = rested or 0,
+		quest = self.questXP or 0, questCount = self.questCount or 0,
 		current = current, currentMax = currentMax > 0 and currentMax or XPToNext(level),
 	}
 	if level >= maxLevel then
@@ -77,6 +79,7 @@ function ns:GetProgress(view, levelOverride)
 		info.from, info.to = maxLevel, maxLevel
 		info.value, info.max = 1, 1
 		info.rested = 0
+		info.quest = 0
 		return info
 	end
 
@@ -94,6 +97,70 @@ function ns:GetProgress(view, levelOverride)
 	return info
 end
 
+-- Completed quests ------------------------------------------------------------------------------------
+
+-- The XP a quest in the log gives. GetQuestLogRewardXP isn't in Blizzard's API documentation, so it is
+-- used only if the client has it: by quest ID, or for the selected quest as older clients do.
+local function QuestRewardXP(questID, logIndex)
+	if type(GetQuestLogRewardXP) ~= "function" then
+		return 0
+	end
+	local ok, xp = pcall(GetQuestLogRewardXP, questID)
+	if ok and type(xp) == "number" and xp > 0 then
+		return xp
+	end
+	if logIndex and SelectQuestLogEntry and GetQuestLogSelection then
+		local selected = GetQuestLogSelection()
+		SelectQuestLogEntry(logIndex)
+		ok, xp = pcall(GetQuestLogRewardXP)
+		SelectQuestLogEntry(selected or 0)
+		if ok and type(xp) == "number" and xp > 0 then
+			return xp
+		end
+	end
+	return 0
+end
+
+local function IsReadyToTurnIn(questID)
+	local ready = C_QuestLog.ReadyForTurnIn and C_QuestLog.ReadyForTurnIn(questID)
+	if ready == nil and C_QuestLog.IsComplete then
+		ready = C_QuestLog.IsComplete(questID)
+	end
+	return ready and true or false
+end
+
+-- Adds up the XP from every quest in the log that is ready to turn in. Kept in ns.questXP / ns.questCount.
+function ns:UpdateQuestXP()
+	local total, count = 0, 0
+	if C_QuestLog and C_QuestLog.GetNumQuestLogEntries and C_QuestLog.GetInfo then
+		for index = 1, C_QuestLog.GetNumQuestLogEntries() do
+			local info = C_QuestLog.GetInfo(index)
+			if info and not info.isHeader and not info.isHidden and info.questID and info.questID > 0
+				and IsReadyToTurnIn(info.questID) then
+				local xp = QuestRewardXP(info.questID, index)
+				if xp > 0 then
+					total, count = total + xp, count + 1
+				end
+			end
+		end
+	end
+	self.questXP, self.questCount = total, count
+end
+
+-- Where levels 10, 20, 30 and so on fall along the whole journey, as fractions of the XP from 1 to the cap.
+function ns:GetJourneyMarks()
+	local maxLevel = MaxLevel()
+	local total = XPAtLevel(maxLevel)
+	local marks = {}
+	if total <= 0 then
+		return marks
+	end
+	for level = 10, maxLevel - 1, 10 do
+		marks[#marks + 1] = XPAtLevel(level) / total
+	end
+	return marks
+end
+
 function ns.FormatNumber(number)
 	number = math.floor(number + 0.5)
 	if BreakUpLargeNumbers then
@@ -107,4 +174,27 @@ function ns.FormatPercent(value, max)
 		return "0%"
 	end
 	return string.format("%.1f%%", value / max * 100)
+end
+
+-- 19.9K, 1.15M: three significant figures at most.
+function ns.FormatShortNumber(number)
+	number = math.floor(number + 0.5)
+	local value, suffix
+	if number >= 1000000 then
+		value, suffix = number / 1000000, "M"
+	elseif number >= 1000 then
+		value, suffix = number / 1000, "K"
+	else
+		return tostring(number)
+	end
+	local text
+	if value >= 100 then
+		text = string.format("%d", math.floor(value))
+	elseif value >= 10 then
+		text = string.format("%.1f", math.floor(value * 10) / 10)
+	else
+		text = string.format("%.2f", math.floor(value * 100) / 100)
+	end
+	text = text:gsub("(%..-)0+$", "%1"):gsub("%.$", "")
+	return text .. suffix
 end

@@ -1,5 +1,5 @@
--- The options: one page, built twice. One copy sits in the game's Options > AddOns, the other is a window
--- that /jtf (or right-clicking the bar) opens. Changing either updates both.
+-- The options: one page with two tabs (Look and Feel, Information), built twice. One copy sits in the game's Options > AddOns, the other is a window
+-- that /jtf (or shift-right-clicking the bar) opens. Changing either updates both.
 local _, ns = ...
 local L = ns.L
 
@@ -8,7 +8,8 @@ local COLUMN_GAP = 30
 local PAGE_PADDING = 16
 local ROW_GAP = 6
 local INPUT_WIDTH = 52
-local DROPDOWN_WIDTH = 160
+local DROPDOWN_WIDTH = 180
+local TAB_HEIGHT = 30
 
 local panels = {}
 
@@ -288,6 +289,28 @@ local TEXT_CHOICES = {
 	{ key = "never", label = L.TEXT_NEVER },
 }
 
+local ORIENTATION_CHOICES = {
+	{ key = "horizontal", label = L.HORIZONTAL, tip = L.HORIZONTAL_DESC },
+	{ key = "vertical", label = L.VERTICAL, tip = L.VERTICAL_DESC },
+}
+
+-- Each format's tip shows it on a sample: level 22 with 9,000 of 19,900 XP.
+local FORMAT_SAMPLE = { view = "level", level = 22, from = 22, to = 23, value = 9000, max = 19900 }
+local FORMAT_CHOICES = {}
+for _, entry in ipairs({
+	{ "full", L.FORMAT_FULL },
+	{ "values", L.FORMAT_VALUES },
+	{ "percent", L.FORMAT_PERCENT },
+	{ "remaining", L.FORMAT_REMAINING },
+	{ "percentRemaining", L.FORMAT_PERCENT_REMAINING },
+	{ "current", L.FORMAT_CURRENT },
+}) do
+	FORMAT_CHOICES[#FORMAT_CHOICES + 1] = {
+		key = entry[1], label = entry[2],
+		tip = string.format(L.FORMAT_EXAMPLE, ns:FormatBarText(FORMAT_SAMPLE, entry[1], false, false)),
+	}
+end
+
 local function Stack(parent, x, y, items)
 	local previous
 	for _, item in ipairs(items) do
@@ -301,8 +324,67 @@ local function Stack(parent, x, y, items)
 	return previous
 end
 
+-- A row of tabs, the game's own top tabs, each showing one content frame.
+local function CreateTabs(page, top, entries)
+	local tabs, contents = {}, {}
+	local line = page:CreateTexture(nil, "ARTWORK")
+	line:SetColorTexture(1, 1, 1, 0.15)
+	line:SetHeight(1)
+	line:SetPoint("TOPLEFT", PAGE_PADDING, top - TAB_HEIGHT)
+	line:SetPoint("TOPRIGHT", -PAGE_PADDING, top - TAB_HEIGHT)
+
+	local function Select(index)
+		for each, content in ipairs(contents) do
+			content:SetShown(each == index)
+		end
+		if tabs[1].isTopTab and PanelTemplates_SetTab then
+			PanelTemplates_SetTab(page, index)
+		else
+			for each, tab in ipairs(tabs) do
+				tab:SetEnabled(each ~= index)
+			end
+		end
+		page.selectedTab = index
+	end
+
+	for index, entry in ipairs(entries) do
+		local ok, tab = pcall(CreateFrame, "Button", nil, page, "PanelTopTabButtonTemplate")
+		if ok and tab then
+			tab.isTopTab = true
+		else
+			tab = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
+			tab:SetSize(140, 24)
+		end
+		tab:SetID(index)
+		tab:SetText(entry.label)
+		if tab.isTopTab and PanelTemplates_TabResize then
+			PanelTemplates_TabResize(tab, 15)
+		end
+		if index == 1 then
+			tab:SetPoint("BOTTOMLEFT", page, "TOPLEFT", PAGE_PADDING + 6, top - TAB_HEIGHT)
+		else
+			tab:SetPoint("BOTTOMLEFT", tabs[index - 1], "BOTTOMRIGHT", 4, 0)
+		end
+		tab:SetScript("OnClick", function()
+			PlaySound(SOUNDKIT.IG_CHARACTER_INFO_TAB or SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
+			Select(index)
+		end)
+		tabs[index] = tab
+
+		local content = CreateFrame("Frame", nil, page)
+		content:SetPoint("TOPLEFT", 0, top - TAB_HEIGHT - 12)
+		content:SetPoint("BOTTOMRIGHT")
+		contents[index] = content
+	end
+	page.Tabs = tabs
+	if tabs[1].isTopTab and PanelTemplates_SetNumTabs then
+		PanelTemplates_SetNumTabs(page, #tabs)
+	end
+	Select(1)
+	return contents
+end
+
 local function BuildPage(page, withHeader)
-	local db = ns.db
 	local rows = {}
 	local function Track(row)
 		rows[#rows + 1] = row
@@ -322,47 +404,83 @@ local function BuildPage(page, withHeader)
 		top = top - 56
 	end
 
+	local look, info = unpack(CreateTabs(page, top, {
+		{ label = L.TAB_LOOK },
+		{ label = L.TAB_INFO },
+	}))
+
 	local left = PAGE_PADDING
 	local right = PAGE_PADDING + COLUMN_WIDTH + COLUMN_GAP
 
-	Stack(page, left, top, {
-		CreateSection(page, L.SECTION_BAR),
-		Track(CreateCheckRow(page, L.LOCK, L.LOCK_TIP,
+	-- Look and Feel
+	Stack(look, left, 0, {
+		CreateSection(look, L.SECTION_BAR),
+		Track(CreateCheckRow(look, L.LOCK, L.LOCK_TIP,
 			function() return ns.db.locked end, function(value) ns.db.locked = value end)),
-		Track(CreateChoiceRow(page, L.VIEW, VIEW_CHOICES,
-			function() return ns.charDB.view end, function(value) ns.charDB.view = value end)),
-		Track(CreateChoiceRow(page, L.TEXT, TEXT_CHOICES,
-			function() return ns.db.text end, function(value) ns.db.text = value end)),
-		Track(CreateSliderRow(page, L.WIDTH, 100, 1600, 1,
+		Track(CreateChoiceRow(look, L.ORIENTATION, ORIENTATION_CHOICES,
+			function() return ns.db.orientation end, function(value) ns.db.orientation = value end)),
+		Track(CreateSliderRow(look, L.LENGTH, 100, 1600, 1,
 			function() return ns.db.width end, function(value) ns.db.width = value end)),
-		Track(CreateSliderRow(page, L.HEIGHT, 4, 60, 1,
+		Track(CreateSliderRow(look, L.THICKNESS, 4, 60, 1,
 			function() return ns.db.height end, function(value) ns.db.height = value end)),
-		Track(CreateCheckRow(page, L.SHOW_TICKS, L.SHOW_TICKS_TIP,
+		Track(CreateCheckRow(look, L.SHOW_TICKS, L.SHOW_TICKS_TIP,
 			function() return ns.db.showTicks end, function(value) ns.db.showTicks = value end)),
-		Track(CreateCheckRow(page, L.SHOW_RESTED, nil,
+		Track(CreateCheckRow(look, L.SHOW_RESTED, nil,
 			function() return ns.db.showRested end, function(value) ns.db.showRested = value end)),
+		Track(CreateCheckRow(look, L.SHOW_QUEST_XP, L.SHOW_QUEST_XP_TIP,
+			function() return ns.db.showQuestXP end, function(value) ns.db.showQuestXP = value end)),
 	})
 
-	local lastRight = Stack(page, right, top, {
-		CreateSection(page, L.SECTION_LOOK),
-		Track(CreateMediaRow(page, L.BAR_TEXTURE, "statusbar",
+	local lastRight = Stack(look, right, 0, {
+		CreateSection(look, L.SECTION_LOOK),
+		Track(CreateMediaRow(look, L.BAR_TEXTURE, "statusbar",
 			function() return ns.db.texture end, function(value) ns.db.texture = value end)),
-		Track(CreateMediaRow(page, L.BORDER, "border",
+		Track(CreateMediaRow(look, L.BORDER, "border",
 			function() return ns.db.border end, function(value) ns.db.border = value end)),
-		Track(CreateSliderRow(page, L.BORDER_SIZE, 1, 32, 1,
+		Track(CreateSliderRow(look, L.BORDER_SIZE, 1, 32, 1,
 			function() return ns.db.borderSize end, function(value) ns.db.borderSize = value end)),
-		CreateSection(page, L.SECTION_COLORS),
-		Track(CreateColorRow(page, L.COLOR_BAR, "bar")),
-		Track(CreateColorRow(page, L.COLOR_RESTED, "rested")),
-		Track(CreateColorRow(page, L.COLOR_BORDER, "border")),
-		Track(CreateColorRow(page, L.COLOR_BACKGROUND, "background")),
-		Track(CreateColorRow(page, L.COLOR_TICKS, "ticks")),
+		CreateSection(look, L.SECTION_COLORS),
+		Track(CreateColorRow(look, L.COLOR_BAR, "bar")),
+		Track(CreateColorRow(look, L.COLOR_RESTED, "rested")),
+		Track(CreateColorRow(look, L.COLOR_QUEST, "quest")),
+		Track(CreateColorRow(look, L.COLOR_BORDER, "border")),
+		Track(CreateColorRow(look, L.COLOR_BACKGROUND, "background")),
+		Track(CreateColorRow(look, L.COLOR_TICKS, "ticks")),
 	})
 
-	local resetPosition = CreateButton(page, L.RESET_POSITION, 140, function() ns:ResetPosition() end)
+	local resetPosition = CreateButton(look, L.RESET_POSITION, 140, function() ns:ResetPosition() end)
 	resetPosition:SetPoint("TOPLEFT", lastRight, "BOTTOMLEFT", 0, -14)
-	local resetAll = CreateButton(page, L.RESET_ALL, 140, function() StaticPopup_Show("JOURNEYTOFOREVER_RESET") end)
+	local resetAll = CreateButton(look, L.RESET_ALL, 140, function() StaticPopup_Show("JOURNEYTOFOREVER_RESET") end)
 	resetAll:SetPoint("LEFT", resetPosition, "RIGHT", 10, 0)
+
+	-- Information
+	Stack(info, left, 0, {
+		CreateSection(info, L.SECTION_TEXT),
+		Track(CreateChoiceRow(info, L.TEXT, TEXT_CHOICES,
+			function() return ns.db.text end, function(value) ns.db.text = value end)),
+		Track(CreateChoiceRow(info, L.TEXT_FORMAT, FORMAT_CHOICES,
+			function() return ns.db.textFormat end, function(value) ns.db.textFormat = value end)),
+		Track(CreateCheckRow(info, L.TEXT_LEVELS, L.TEXT_LEVELS_TIP,
+			function() return ns.db.textLevels end, function(value) ns.db.textLevels = value end)),
+		Track(CreateCheckRow(info, L.SHORT_NUMBERS, L.SHORT_NUMBERS_TIP,
+			function() return ns.db.shortNumbers end, function(value) ns.db.shortNumbers = value end)),
+		Track(CreateSliderRow(info, L.FONT_SIZE, 6, 24, 1,
+			function() return ns.db.fontSize end, function(value) ns.db.fontSize = value end)),
+	})
+
+	Stack(info, right, 0, {
+		CreateSection(info, L.SECTION_VIEW),
+		Track(CreateChoiceRow(info, L.VIEW, VIEW_CHOICES,
+			function() return ns.charDB.view end, function(value) ns.charDB.view = value end)),
+		CreateSection(info, L.SECTION_MOUSEOVER),
+		Track(CreateCheckRow(info, L.SHOW_HINT, L.SHOW_HINT_TIP,
+			function() return ns.db.showHint end, function(value) ns.db.showHint = value end)),
+		CreateSection(info, L.SECTION_TOOLTIP),
+		Track(CreateCheckRow(info, L.SHOW_RATES, L.SHOW_RATES_TIP,
+			function() return ns.db.showRates end, function(value) ns.db.showRates = value end)),
+		Track(CreateCheckRow(info, L.SHOW_TIMES, L.SHOW_TIMES_TIP,
+			function() return ns.db.showTimes end, function(value) ns.db.showTimes = value end)),
+	})
 
 	function page:Sync()
 		for _, row in ipairs(rows) do
@@ -394,7 +512,7 @@ local window
 
 local function CreateWindow()
 	window = CreateFrame("Frame", "JourneyToForeverOptions", UIParent, "DefaultPanelFlatTemplate")
-	window:SetSize(PAGE_PADDING * 2 + COLUMN_WIDTH * 2 + COLUMN_GAP, 500)
+	window:SetSize(PAGE_PADDING * 2 + COLUMN_WIDTH * 2 + COLUMN_GAP, 590)
 	window:SetPoint("CENTER")
 	window:SetFrameStrata("DIALOG")
 	window:SetToplevel(true)
