@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+
+- New **Fade until mouseover** option on the Look and Feel tab: the bar turns see-through until you point at it, then fades back in. **Faded opacity** sets how see-through (0% hides it until you point at it; 30% by default). Off by default. The bar stays solid while its tooltip is open and while it's unlocked
+
 ## 0.2.0
 
 - Hovering the bar no longer opens the tooltip. A small "Right-click for more info" shows instead, and a right-click opens the tooltip (right-click again to close it)

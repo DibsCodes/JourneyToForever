@@ -429,6 +429,11 @@ local function BuildPage(page, withHeader)
 			function() return ns.db.showRested end, function(value) ns.db.showRested = value end)),
 		Track(CreateCheckRow(look, L.SHOW_QUEST_XP, L.SHOW_QUEST_XP_TIP,
 			function() return ns.db.showQuestXP end, function(value) ns.db.showQuestXP = value end)),
+		CreateSection(look, L.SECTION_FADE),
+		Track(CreateCheckRow(look, L.FADE, L.FADE_TIP,
+			function() return ns.db.fadeOut end, function(value) ns.db.fadeOut = value end)),
+		Track(CreateSliderRow(look, L.FADE_ALPHA, 0, 100, 5,
+			function() return ns.db.fadeAlpha end, function(value) ns.db.fadeAlpha = value end)),
 	})
 
 	local lastRight = Stack(look, right, 0, {

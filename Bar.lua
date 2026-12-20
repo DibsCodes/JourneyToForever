@@ -6,6 +6,8 @@ local L = ns.L
 -- levels 10, 20, 30, 40 and 50 where those fall by XP.
 local TICK_COUNT = 9
 local FLASH_TIME = 2.5
+-- Seconds for a full fade between faded and solid.
+local FADE_TIME = 0.25
 
 local bar
 
@@ -149,6 +151,41 @@ local function TooltipShown()
 	return GameTooltip:IsShown() and GameTooltip:GetOwner() == bar
 end
 
+-- Fading ----------------------------------------------------------------------------------------
+
+-- Solid while the mouse is over the bar, its tooltip is open, or it is unlocked or being dragged.
+-- Otherwise the faded opacity, when fading is on.
+local function TargetAlpha()
+	local db = ns.db
+	if not db.fadeOut or not db.locked or bar.isDragging or bar:IsMouseOver() or TooltipShown() then
+		return 1
+	end
+	return math.max(0, math.min(100, db.fadeAlpha)) / 100
+end
+
+local function FadeStep(self, elapsed)
+	local alpha, target = self:GetAlpha(), self.fadeTarget
+	local step = elapsed / FADE_TIME
+	if math.abs(target - alpha) <= step then
+		self:SetAlpha(target)
+		self:SetScript("OnUpdate", nil)
+	elseif target > alpha then
+		self:SetAlpha(alpha + step)
+	else
+		self:SetAlpha(alpha - step)
+	end
+end
+
+local function UpdateAlpha()
+	bar.fadeTarget = TargetAlpha()
+	if math.abs(bar:GetAlpha() - bar.fadeTarget) < 0.005 then
+		bar:SetAlpha(bar.fadeTarget)
+		bar:SetScript("OnUpdate", nil)
+	else
+		bar:SetScript("OnUpdate", FadeStep)
+	end
+end
+
 local function ShowTooltip(self)
 	if IsVertical() then
 		GameTooltip:SetOwner(self, OpenSide() == "LEFT" and "ANCHOR_LEFT" or "ANCHOR_RIGHT")
@@ -218,6 +255,7 @@ local function ToggleTooltip(self)
 		ShowTooltip(self)
 	end
 	UpdateHint()
+	UpdateAlpha()
 end
 
 -- Building -----------------------------------------------------------------------------------------
@@ -280,6 +318,7 @@ function ns:CreateBar()
 	bar:SetScript("OnEnter", function()
 		UpdateHint()
 		UpdateTextShown()
+		UpdateAlpha()
 	end)
 	bar:SetScript("OnLeave", function()
 		if TooltipShown() then
@@ -287,6 +326,7 @@ function ns:CreateBar()
 		end
 		UpdateHint()
 		UpdateTextShown()
+		UpdateAlpha()
 	end)
 	bar:SetScript("OnDragStart", function(self)
 		if not ns.db.locked then
@@ -306,6 +346,7 @@ function ns:CreateBar()
 		ns.db.point = { point, relativePoint, math.floor(x + 0.5), math.floor(y + 0.5) }
 		ns:ApplyLayout()
 		UpdateHint()
+		UpdateAlpha()
 	end)
 	bar:SetScript("OnClick", function(self, button)
 		-- A drag ends with a click too; that one doesn't count.
@@ -408,6 +449,7 @@ function ns:ApplyLayout()
 
 	bar.unlocked:SetShown(not db.locked)
 	bar.unlockedText:SetShown(not db.locked)
+	UpdateAlpha()
 
 	self:UpdateBar()
 end

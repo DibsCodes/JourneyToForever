@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Journey to Forever
 ## Author: Dibs
-## Version: 0.2.0
+## Version: 0.3.0
 ## Notes: An experience bar with three views: this level, this group of ten levels, and the whole journey from 1 to 60. Click the bar to switch. /jtf
 ## SavedVariables: JourneyToForeverDB
 ## SavedVariablesPerCharacter: JourneyToForeverCharDB

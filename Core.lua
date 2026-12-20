@@ -25,6 +25,9 @@ ns.DEFAULTS = {
 	showTicks = true,
 	showRested = true,
 	showQuestXP = true,
+	-- Fade the bar until the mouse is over it; fadeAlpha is the faded opacity in percent.
+	fadeOut = false,
+	fadeAlpha = 30,
 	text = "hover",
 	textFormat = "full",
 	textLevels = true,

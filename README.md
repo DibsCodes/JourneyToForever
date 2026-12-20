@@ -23,6 +23,7 @@ Under **Options > AddOns > Journey to Forever**, or type `/jtf` (or `/journeytof
 - Colors for the bar, rested XP, completed quests, border, background and the XP bars
 - Show or hide the completed quest XP
 - Show or hide the XP bars (nine lines that split the bar into ten equal parts, or in the whole journey, lines at levels 10, 20, 30, 40 and 50) and rested XP
+- Fade the bar until you point at it, and how see-through it is while faded
 
 **Information**
 - Show the text always, on mouseover, or never

@@ -65,6 +65,9 @@ Saved: `JourneyToForeverDB` (account: look, position, learned XP per level), `Jo
 - XP per hour (2026-12-17, the user's ask): session = since login, kept over /reload (GetTime keeps running;
   `isInitialLogin` starts a new one). Level = UnitXP / `ns:GetLevelTime()`. Both need a minute and some XP
   before showing a rate. "Level N in about" uses the session pace (an extra, easy to drop).
+- Fade until mouseover (2026-12-20, the user's ask): `fadeOut` (off by default) and `fadeAlpha` (percent, 30).
+  The whole bar frame's alpha (text, hint and border with it) fades over 0.25 s by an OnUpdate that removes itself.
+  Solid while hovered, while its tooltip is open, and while unlocked or dragging (so it can be found to move it).
 - Extras beyond the brief: rested XP overlay (on by default), background and XP bar line colors, border
   size, text mode (default on mouseover), right-click opens the options.
 
@@ -77,7 +80,10 @@ Saved: `JourneyToForeverDB` (account: look, position, learned XP per level), `Jo
   table by hand), rested overlay, unlock overlay, lock/unlock/reset commands, texture and border menus
   (texture previews show), Solid border/texture, `/jtf` window, Options > AddOns page opens.
 - In game (user's screenshot, 2026-12-16): the bar, tooltip and journey view work at level 29.
-- 0.2.0-beta released 2026-12-17. 2026-12-17 sim: 0 errors. Hover hint / right-click tooltip / shift-right-click options; both option tabs;
+- 0.2.0-beta released 2026-12-17. 0.3.0-beta (fade until mouseover) released 2026-12-20. 2026-12-17 sim: 0 errors. Hover hint / right-click tooltip / shift-right-click options; both option tabs;
   all six text formats, short numbers, levels off; vertical bar on the left and right halves with tooltip.
-- Not checked in game yet: the tabs in the real client, vertical bar textures, real XP events, level-up, dragging, color picker, LibSharedMedia media from other
+- 2026-12-20 sim (fade until mouseover): 0 errors. Defaults fill in (off, 30); faded 0.30, hovered 1.00, tooltip
+  open 1.00, after leaving 0.30, unlocked 1.00, opacity 0 gives 0.00, fade off 1.00; the Fading section fits the
+  `/jtf` window.
+- Not checked in game yet: the fade with a real mouse, the tabs in the real client, vertical bar textures, real XP events, level-up, dragging, color picker, LibSharedMedia media from other
   addons.
